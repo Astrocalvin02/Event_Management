@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - EventHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    EventHub
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/events" class="nav-link">Events</a></li>
+                    <li><a href="/categories" class="nav-link">Categories</a></li>
+                    <li><a href="/about" class="nav-link">About</a></li>
+                    <li><a href="/contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="user-dropdown">
+                        <button class="user-dropdown-btn">
+                            <div class="user-avatar">
+                                {% if user.avatar %}
+                                <img src="{{ user.avatar }}" alt="{{ user.username }}">
+                                {% else %}
+                                <div class="avatar-placeholder">{{ user.username[0] | upper }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="user-name">{{ user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown-content">
+                            <a href="/dashboard" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="/profile" class="dropdown-item active">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="/create-event" class="dropdown-item">
+                                <i class="fas fa-plus-circle"></i> Create Event
+                            </a>
+                            <a href="/settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/logout" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Profile Section -->
+    <section class="profile-section">
+        <div class="container">
+            <div class="dashboard-container">
+                <!-- Dashboard Sidebar -->
+                <div class="dashboard-sidebar">
+                    <div class="user-profile-card">
+                        <div class="user-avatar large">
+                            {% if user.avatar %}
+                            <img src="{{ user.avatar }}" alt="{{ user.username }}">
+                            {% else %}
+                            <div class="avatar-placeholder">{{ user.username[0] | upper }}</div>
+                            {% endif %}
+                        </div>
+                        <h3 class="user-name">{{ user.full_name }}</h3>
+                        <p class="user-email">{{ user.email }}</p>
+                        <a href="/profile" class="btn btn-sm btn-outline active">Edit Profile</a>
+                    </div>
+                    
+                    <ul class="dashboard-nav">
+                        <li class="dashboard-nav-item">
+                            <a href="/dashboard">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="dashboard-nav-item">
+                            <a href="/dashboard/my-events">
+                                <i class="fas fa-calendar"></i>
+                                <span>My Events</span>
+                            </a>
+                        </li>
+                        <li class="dashboard-nav-item">
+                            <a href="/dashboard/registered-events">
+                                <i class="fas fa-ticket-alt"></i>
+                                <span>Registered Events</span>
+                            </a>
+                        </li>
+                        <li class="dashboard-nav-item">
+                            <a href="/dashboard/favorites">
+                                <i class="fas fa-heart"></i>
+                                <span>Favorites</span>
+                            </a>
+                        </li>
+                        <li class="dashboard-nav-item">
+                            <a href="/dashboard/notifications">
+                                <i class="fas fa-bell"></i>
+                                <span>Notifications</span>
+                                <span class="badge">3</span>
+                            </a>
+                        </li>
+                        <li class="dashboard-nav-item">
+                            <a href="/dashboard/messages">
+                                <i class="fas fa-envelope"></i>
+                                <span>Messages</span>
+                            </a>
+                        </li>
+                        <li class="dashboard-nav-item">
+                            <a href="/settings">
+                                <i class="fas fa-cog"></i>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Profile Content -->
+                <div class="dashboard-content">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Profile</h1>
+                    </div>
+                    
+                    <div class="profile-container">
+                        <form id="profile-form" class="profile-form" action="/update-profile" method="post" enctype="multipart/form-data">
+                            <!-- Profile Tabs -->
+                            <div class="profile-tabs">
+                                <button type="button" class="profile-tab active" data-tab="personal-info">Personal Information</button>
+                                <button type="button" class="profile-tab" data-tab="account-settings">Account Settings</button>
+                                <button type="button" class="profile-tab" data-tab="interests">Interests & Preferences</button>
+                                <button type="button" class="profile-tab" data-tab="social-profiles">Social Profiles</button>
+                            </div>
+                            
+                            <!-- Profile Avatar Upload -->
+                            <div class="profile-avatar-upload">
+                                <div class="avatar-preview">
+                                    {% if user.avatar %}
+                                    <img src="{{ user.avatar }}" alt="{{ user.username }}" id="avatar-preview-img">
+                                    {% else %}
+                                    <div class="avatar-placeholder" id="avatar-placeholder">{{ user.username[0] | upper }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="avatar-upload-controls">
+                                    <label for="avatar-upload" class="btn btn-sm btn-outline">Change Photo</label>
+                                    <input type="file" id="avatar-upload" name="avatar" accept="image/*" class="hidden">
+                                    {% if user.avatar %}
+                                    <button type="button" class="btn btn-sm btn-text" id="remove-avatar">Remove</button>
+                                    {% endif %}
+                                </div>
+                                <p class="form-hint">Recommended: Square image, at least 200x200 pixels</p>
+                            </div>
+                            
+                            <!-- Personal Information Tab -->
+                            <div class="profile-tab-content active" id="personal-info-content">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="first-name">First Name</label>
+                                        <input type="text" id="first-name" name="first_name" value="{{ user.first_name }}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="last-name">Last Name</label>
+                                        <input type="text" id="last-name" name="last_name" value="{{ user.last_name }}" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="display-name">Display Name</label>
+                                    <input type="text" id="display-name" name="display_name" value="{{ user.display_name }}">
+                                    <p class="form-hint">This is how your name will appear to other users</p>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="bio">Bio</label>
+                                    <textarea id="bio" name="bio" rows="4">{{ user.bio }}</textarea>
+                                    <p class="form-hint">Tell others a little about yourself (max 250 characters)</p>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="location">Location</label>
+                                        <input type="text" id="location" name="location" value="{{ user.location }}">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="website">Website</label>
+                                        <input type="url" id="website" name="website" value="{{ user.website }}">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="phone">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone" value="{{ user.phone }}">
+                                    <p class="form-hint">Your phone number will not be displayed publicly</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Account Settings Tab -->
+                            <div class="profile-tab-content" id="account-settings-content">
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" name="email" value="{{ user.email }}" required>
+                                    <p class="form-hint">This email is used for login and notifications</p>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="username">Username</label>
+                                    <input type="text" id="username" name="username" value="{{ user.username }}" required>
+                                    <p class="form-hint">Your unique username for EventHub</p>
+                                </div>
+                                
+                                <div class="form-divider"></div>
+                                
+                                <h3 class="form-section-title">Change Password</h3>
+                                <div class="form-group">
+                                    <label for="current-password">Current Password</label>
+                                    <div class="password-input-group">
+                                        <input type="password" id="current-password" name="current_password">
+                                        <button type="button" class="password-toggle">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="new-password">New Password</label>
+                                        <div class="password-input-group">
+                                            <input type="password" id="new-password" name="new_password">
+                                            <button type="button" class="password-toggle">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="confirm-password">Confirm New Password</label>
+                                        <div class="password-input-group">
+                                            <input type="password" id="confirm-password" name="confirm_password">
+                                            <button type="button" class="password-toggle">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="password-strength" id="password-strength">
+                                    <div class="strength-meter">
+                                        <div class="strength-meter-fill" id="strength-meter-fill"></div>
+                                    </div>
+                                    <div class="strength-text" id="strength-text">Password strength</div>
+                                </div>
+                                
+                                <div class="form-divider"></div>
+                                
+                                <h3 class="form-section-title">Email Notifications</h3>
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="notify_events" {% if user.notify_events %}checked{% endif %}>
+                                        <span class="checkbox-custom"></span>
+                                        Event updates and reminders
+                                    </label>
+                                </div>
+                                
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="notify_messages" {% if user.notify_messages %}checked{% endif %}>
+                                        <span class="checkbox-custom"></span>
+                                        Messages from other users
+                                    </label>
+                                </div>
+                                
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="notify_marketing" {% if user.notify_marketing %}checked{% endif %}>
+                                        <span class="checkbox-custom"></span>
+                                        Marketing and promotional emails
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Interests & Preferences Tab -->
+                            <div class="profile-tab-content" id="interests-content">
+                                <h3 class="form-section-title">Event Categories</h3>
+                                <p class="form-hint">Select categories you're interested in to get personalized recommendations</p>
+                                
+                                <div class="interest-chips">
+                                    {% for category in categories %}
+                                    <label class="interest-chip {% if category.id in user.interests %}active{% endif %}">
+                                        <input type="checkbox" name="interests[]" value="{{ category.id }}" {% if category.id in user.interests %}checked{% endif %} class="hidden">
+                                        <span class="chip-text">{{ category.name }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                
+                                <div class="form-divider"></div>
+                                
+                                <h3 class="form-section-title">Display Preferences</h3>
+                                
+                                <div class="form-group">
+                                    <label for="theme-preference">Theme</label>
+                                    <select id="theme-preference" name="theme_preference">
+                                        <option value="system" {% if user.theme_preference == 'system' %}selected{% endif %}>System Default</option>
+                                        <option value="light" {% if user.theme_preference == 'light' %}selected{% endif %}>Light</option>
+                                        <option value="dark" {% if user.theme_preference == 'dark' %}selected{% endif %}>Dark</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="date-format">Date Format</label>
+                                    <select id="date-format" name="date_format">
+                                        <option value="MM/DD/YYYY" {% if user.date_format == 'MM/DD/YYYY' %}selected{% endif %}>MM/DD/YYYY</option>
+                                        <option value="DD/MM/YYYY" {% if user.date_format == 'DD/MM/YYYY' %}selected{% endif %}>DD/MM/YYYY</option>
+                                        <option value="YYYY-MM-DD" {% if user.date_format == 'YYYY-MM-DD' %}selected{% endif %}>YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="time-format">Time Format</label>
+                                    <select id="time-format" name="time_format">
+                                        <option value="12" {% if user.time_format == '12' %}selected{% endif %}>12-hour (AM/PM)</option>
+                                        <option value="24" {% if user.time_format == '24' %}selected{% endif %}>24-hour</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="language">Language</label>
+                                    <select id="language" name="language">
+                                        <option value="en" {% if user.language == 'en' %}selected{% endif %}>English</option>
+                                        <option value="es" {% if user.language == 'es' %}selected{% endif %}>Español</option>
+                                        <option value="fr" {% if user.language == 'fr' %}selected{% endif %}>Français</option>
+                                        <option value="de" {% if user.language == 'de' %}selected{% endif %}>Deutsch</option>
+                                        <option value="zh" {% if user.language == 'zh' %}selected{% endif %}>中文</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Social Profiles Tab -->
+                            <div class="profile-tab-content" id="social-profiles-content">
+                                <p class="form-hint">Connect your social media accounts to share events easily and enhance your profile</p>
+                                
+                                <div class="form-group social-input-group">
+                                    <label for="facebook">Facebook</label>
+                                    <div class="social-input">
+                                        <i class="fab fa-facebook"></i>
+                                        <input type="url" id="facebook" name="facebook" value="{{ user.social.facebook }}" placeholder="https://facebook.com/username">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group social-input-group">
+                                    <label for="twitter">Twitter</label>
+                                    <div class="social-input">
+                                        <i class="fab fa-twitter"></i>
+                                        <input type="url" id="twitter" name="twitter" value="{{ user.social.twitter }}" placeholder="https://twitter.com/username">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group social-input-group">
+                                    <label for="instagram">Instagram</label>
+                                    <div class="social-input">
+                                        <i class="fab fa-instagram"></i>
+                                        <input type="url" id="instagram" name="instagram" value="{{ user.social.instagram }}" placeholder="https://instagram.com/username">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group social-input-group">
+                                    <label for="linkedin">LinkedIn</label>
+                                    <div class="social-input">
+                                        <i class="fab fa-linkedin"></i>
+                                        <input type="url" id="linkedin" name="linkedin" value="{{ user.social.linkedin }}" placeholder="https://linkedin.com/in/username">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-divider"></div>
+                                
+                                <h3 class="form-section-title">Social Sharing</h3>
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="share_profile" {% if user.share_profile %}checked{% endif %}>
+                                        <span class="checkbox-custom"></span>
+                                        Allow others to see my profile
+                                    </label>
+                                </div>
+                                
+                                <div class="form-group checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" name="share_events" {% if user.share_events %}checked{% endif %}>
+                                        <span class="checkbox-custom"></span>
+                                        Show events I'm attending on my profile
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                                <button type="reset" class="btn btn-outline">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2023 EventHub. All rights reserved. | <a href="/terms">Terms</a> | <a href="/privacy">Privacy</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        });
+
+        // User Dropdown Toggle
+        document.querySelector('.user-dropdown-btn').addEventListener('click', function() {
+            document.querySelector('.user-dropdown-content').classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        window.addEventListener('click', function(e) {
+            if (!e.target.matches('.user-dropdown-btn') && !e.target.closest('.user-dropdown-btn')) {
+                const dropdowns = document.querySelectorAll('.user-dropdown-content');
+                dropdowns.forEach(dropdown => {
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                });
+            }
+        });
+
+        // Profile Tabs
+        const profileTabs = document.querySelectorAll('.profile-tab');
+        const profileTabContents = document.querySelectorAll('.profile-tab-content');
+        
+        profileTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                profileTabs.forEach(t => t.classList.remove('active'));
+                profileTabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to current tab and content
+                this.classList.add('active');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+
+        // Avatar Upload Preview
+        const avatarUpload = document.getElementById('avatar-upload');
+        const avatarPreviewImg = document.getElementById('avatar-preview-img');
+        const avatarPlaceholder = document.getElementById('avatar-placeholder');
+        const removeAvatarBtn = document.getElementById('remove-avatar');
+        
+        if (avatarUpload) {
+            avatarUpload.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        // Create image if it doesn't exist
+                        if (!avatarPreviewImg) {
+                            const img = document.createElement('img');
+                            img.id = 'avatar-preview-img';
+                            img.alt = 'Avatar Preview';
+                            
+                            const previewContainer = document.querySelector('.avatar-preview');
+                            if (avatarPlaceholder) {
+                                avatarPlaceholder.style.display = 'none';
+                            }
+                            previewContainer.appendChild(img);
+                        }
+                        
+                        // Set the image source
+                        const previewImg = document.getElementById('avatar-preview-img');
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        
+                        // Show remove button if it exists
+                        if (removeAvatarBtn) {
+                            removeAvatarBtn.style.display = 'inline-block';
+                        } else {
+                            // Create remove button if it doesn't exist
+                            const removeBtn = document.createElement('button');
+                            removeBtn.type = 'button';
+                            removeBtn.id = 'remove-avatar';
+                            removeBtn.className = 'btn btn-sm btn-text';
+                            removeBtn.textContent = 'Remove';
+                            
+                            const uploadControls = document.querySelector('.avatar-upload-controls');
+                            uploadControls.appendChild(removeBtn);
+                            
+                            // Add event listener to the new button
+                            removeBtn.addEventListener('click', removeAvatar);
+                        }
+                    };
+                    
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+        }
+        
+        // Remove Avatar
+        function removeAvatar() {
+            const previewImg = document.getElementById('avatar-preview-img');
+            if (previewImg) {
+                previewImg.style.display = 'none';
+            }
+            
+            if (avatarPlaceholder) {
+                avatarPlaceholder.style.display = 'flex';
+            } else {
+                // Create placeholder if it doesn't exist
+                const placeholder = document.createElement('div');
+                placeholder.id = 'avatar-placeholder';
+                placeholder.className = 'avatar-placeholder';
+                placeholder.textContent = document.querySelector('.user-name').textContent[0].toUpperCase();
+                
+                const previewContainer = document.querySelector('.avatar-preview');
+                previewContainer.appendChild(placeholder);
+            }
+            
+            // Reset file input
+            if (avatarUpload) {
+                avatarUpload.value = '';
+            }
+            
+            // Add hidden input to indicate avatar removal
+            const removeInput = document.createElement('input');
+            removeInput.type = 'hidden';
+            removeInput.name = 'remove_avatar';
+            removeInput.value = 'true';
+            document.getElementById('profile-form').appendChild(removeInput);
+            
+            // Hide remove button
+            this.style.display = 'none';
+        }
+        
+        if (removeAvatarBtn) {
+            removeAvatarBtn.addEventListener('click', removeAvatar);
+        }
+
+        // Password Toggle
+        const passwordToggles = document.querySelectorAll('.password-toggle');
+        
+        passwordToggles.forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const passwordInput = this.previousElementSibling;
+                const icon = this.querySelector('i');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // Password Strength Meter
+        const newPasswordInput = document.getElementById('new-password');
+        const strengthMeter = document.getElementById('strength-meter-fill');
+        const strengthText = document.getElementById('strength-text');
+        
+        if (newPasswordInput) {
+            newPasswordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                let feedback = 'Password strength';
+                
+                if (password.length >= 8) strength += 25;
+                if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength += 25;
+                if (password.match(/\d/)) strength += 25;
+                if (password.match(/[^a-zA-Z\d]/)) strength += 25;
+                
+                strengthMeter.style.width = strength + '%';
+                
+                if (strength <= 25) {
+                    strengthMeter.style.backgroundColor = '#ff4d4d';
+                    feedback = 'Weak';
+                } else if (strength <= 50) {
+                    strengthMeter.style.backgroundColor = '#ffa64d';
+                    feedback = 'Fair';
+                } else if (strength <= 75) {
+                    strengthMeter.style.backgroundColor = '#ffff4d';
+                    feedback = 'Good';
+                } else {
+                    strengthMeter.style.backgroundColor = '#4dff4d';
+                    feedback = 'Strong';
+                }
+                
+                strengthText.textContent = feedback;
+            });
+        }
+
+        // Interest Chips
+        const interestChips = document.querySelectorAll('.interest-chip');
+        
+        interestChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                
+                // Add animation
+                this.classList.add('pulse');
+                setTimeout(() => {
+                    this.classList.remove('pulse');
+                }, 300);
+            });
+        });
+
+        // Form Validation
+        const profileForm = document.getElementById('profile-form');
+        
+        if (profileForm) {
+            profileForm.addEventListener('submit', function(e) {
+                let isValid = true;
+                
+                // Validate password confirmation
+                const newPassword = document.getElementById('new-password');
+                const confirmPassword = document.getElementById('confirm-password');
+                
+                if (newPassword && confirmPassword && newPassword.value) {
+                    if (newPassword.value !== confirmPassword.value) {
+                        isValid = false;
+                        alert('Passwords do not match!');
+                    }
+                }
+                
+                // Validate email format
+                const email = document.getElementById('email');
+                if (email && !validateEmail(email.value)) {
+                    isValid = false;
+                    alert('Please enter a valid email address!');
+                }
+                
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+    </script>
+</body>
+</html>

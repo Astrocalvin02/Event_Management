@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.title }} - EventHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Open Graph Meta Tags for Social Sharing -->
+    <meta property="og:title" content="{{ event.title }} - EventHub">
+    <meta property="og:description" content="{{ event.description[:150] }}...">
+    <meta property="og:image" content="{{ event.image }}">
+    <meta property="og:url" content="{{ request.url }}">
+    <meta property="og:type" content="website">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    EventHub
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/events" class="nav-link">Events</a></li>
+                    <li><a href="/categories" class="nav-link">Categories</a></li>
+                    <li><a href="/about" class="nav-link">About</a></li>
+                    <li><a href="/contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-actions">
+                    {% if user %}
+                    <div class="user-dropdown">
+                        <button class="user-dropdown-btn">
+                            <div class="user-avatar">
+                                {% if user.avatar %}
+                                <img src="{{ user.avatar }}" alt="{{ user.username }}">
+                                {% else %}
+                                <div class="avatar-placeholder">{{ user.username[0] | upper }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="user-name">{{ user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown-content">
+                            <a href="/dashboard" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="/profile" class="dropdown-item">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="/create-event" class="dropdown-item">
+                                <i class="fas fa-plus-circle"></i> Create Event
+                            </a>
+                            <a href="/settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/logout" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="/login" class="btn btn-outline">Log In</a>
+                    <a href="/register" class="btn btn-primary">Sign Up</a>
+                    {% endif %}
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Event Details Section -->
+    <section class="event-details-section">
+        <!-- Event Header -->
+        <div class="event-header" style="background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('{{ event.image }}');">
+            <div class="container">
+                <div class="event-header-content">
+                    <div class="event-category-badge">{{ event.category }}</div>
+                    <h1 class="event-title">{{ event.title }}</h1>
+                    
+                    <div class="event-meta">
+                        <div class="event-meta-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>{{ event.start_date.strftime('%A, %B %d, %Y') }}</span>
+                        </div>
+                        <div class="event-meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>{{ event.start_time }} - {{ event.end_time }}</span>
+                        </div>
+                        <div class="event-meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ event.location }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="event-actions">
+                        {% if not user_registered %}
+                        <a href="/register-event/{{ event.id }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-ticket-alt"></i> Register Now
+                        </a>
+                        {% else %}
+                        <button class="btn btn-success btn-lg" disabled>
+                            <i class="fas fa-check-circle"></i> Registered
+                        </button>
+                        {% endif %}
+                        
+                        <button class="btn-icon favorite-btn {% if event.is_favorite %}active{% endif %}" data-event-id="{{ event.id }}">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        
+                        <button class="btn-icon share-btn" data-event-id="{{ event.id }}">
+                            <i class="fas fa-share-alt"></i>
+                        </button>
+                        
+                        <div class="share-dropdown">
+                            <ul class="share-options">
+                                <li>
+                                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url | urlencode }}" target="_blank">
+                                        <i class="fab fa-facebook"></i> Facebook
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://twitter.com/intent/tweet?url={{ request.url | urlencode }}&text={{ event.title | urlencode }}" target="_blank">
+                                        <i class="fab fa-twitter"></i> Twitter
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ request.url | urlencode }}&title={{ event.title | urlencode }}" target="_blank">
+                                        <i class="fab fa-linkedin"></i> LinkedIn
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="mailto:?subject={{ event.title | urlencode }}&body=Check out this event: {{ request.url | urlencode }}">
+                                        <i class="fas fa-envelope"></i> Email
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="copy-link" data-url="{{ request.url }}">
+                                        <i class="fas fa-link"></i> Copy Link
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Event Status Bar -->
+        <div class="event-status-bar">
+            <div class="container">
+                <div class="event-status-content">
+                    {% if event.status == 'open' %}
+                    <div class="event-status open">
+                        <i class="fas fa-door-open"></i> Registration Open
+                    </div>
+                    {% elif event.status == 'closed' %}
+                    <div class="event-status closed">
+                        <i class="fas fa-door-closed"></i> Registration Closed
+                    </div>
+                    {% elif event.status == 'full' %}
+                    <div class="event-status full">
+                        <i class="fas fa-users-slash"></i> Event Full
+                    </div>
+                    {% elif event.status == 'cancelled' %}
+                    <div class="event-status cancelled">
+                        <i class="fas fa-ban"></i> Event Cancelled
+                    </div>
+                    {% endif %}
+                    
+                    <div class="event-capacity">
+                        <i class="fas fa-users"></i>
+                        <span>{{ event.registered_count }} / {{ event.capacity }} Registered</span>
+                        <div class="capacity-meter">
+                            <div class="capacity-fill" style="width: {{ (event.registered_count / event.capacity) * 100 }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="event-countdown" data-end-date="{{ event.registration_deadline }}">
+                        <i class="fas fa-hourglass-half"></i>
+                        <span class="countdown-text">Registration ends in <span class="countdown-value">--:--:--</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Event Content -->
+        <div class="container">
+            <div class="event-content">
+                <!-- Event Main Content -->
+                <div class="event-main-content">
+                    <!-- Event Tabs -->
+                    <div class="event-tabs">
+                        <button class="event-tab active" data-tab="details">Details</button>
+                        <button class="event-tab" data-tab="schedule">Schedule</button>
+                        <button class="event-tab" data-tab="location">Location</button>
+                        <button class="event-tab" data-tab="organizer">Organizer</button>
+                        {% if event.has_gallery %}
+                        <button class="event-tab" data-tab="gallery">Gallery</button>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Tab Contents -->
+                    <div class="event-tab-contents">
+                        <!-- Details Tab -->
+                        <div class="event-tab-content active" id="details-content">
+                            <div class="event-description">
+                                <h2>About This Event</h2>
+                                {{ event.description | safe }}
+                            </div>
+                            
+                            {% if event.highlights %}
+                            <div class="event-highlights">
+                                <h3>Event Highlights</h3>
+                                <ul class="highlights-list">
+                                    {% for highlight in event.highlights %}
+                                    <li>
+                                        <i class="fas fa-star"></i>
+                                        <span>{{ highlight }}</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                            
+                            {% if event.tags %}
+                            <div class="event-tags">
+                                <h3>Tags</h3>
+                                <div class="tags-list">
+                                    {% for tag in event.tags %}
+                                    <a href="/events?tag={{ tag }}" class="tag">{{ tag }}</a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if event.attachments %}
+                            <div class="event-attachments">
+                                <h3>Attachments</h3>
+                                <ul class="attachments-list">
+                                    {% for attachment in event.attachments %}
+                                    <li>
+                                        <a href="{{ attachment.url }}" class="attachment-link" download>
+                                            <i class="fas fa-file"></i>
+                                            <span>{{ attachment.name }}</span>
+                                            <span class="attachment-size">{{ attachment.size }}</span>
+                                        </a>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Schedule Tab -->
+                        <div class="event-tab-content" id="schedule-content">
+                            <div class="event-schedule">
+                                <h2>Event Schedule</h2>
+                                
+                                {% if event.schedule %}
+                                <div class="schedule-timeline">
+                                    {% for item in event.schedule %}
+                                    <div class="schedule-item">
+                                        <div class="schedule-time">
+                                            <span>{{ item.time }}</span>
+                                        </div>
+                                        <div class="schedule-content">
+                                            <h4>{{ item.title }}</h4>
+                                            {% if item.description %}
+                                            <p>{{ item.description }}</p>
+                                            {% endif %}
+                                            {% if item.speaker %}
+                                            <div class="schedule-speaker">
+                                                <div class="speaker-avatar">
+                                                    {% if item.speaker.avatar %}
+                                                    <img src="{{ item.speaker.avatar }}" alt="{{ item.speaker.name }}">
+                                                    {% else %}
+                                                    <div class="avatar-placeholder">{{ item.speaker.name[0] | upper }}</div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="speaker-info">
+                                                    <span class="speaker-name">{{ item.speaker.name }}</span>
+                                                    {% if item.speaker.title %}
+                                                    <span class="speaker-title">{{ item.speaker.title }}</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p>No detailed schedule available for this event.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Location Tab -->
+                        <div class="event-tab-content" id="location-content">
+                            <div class="event-location">
+                                <h2>Event Location</h2>
+                                
+                                {% if event.location_type == 'physical' or event.location_type == 'hybrid' %}
+                                <div class="physical-location">
+                                    <h3>Venue</h3>
+                                    <p class="location-address">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        {{ event.venue_name }}<br>
+                                        {{ event.address }}<br>
+                                        {{ event.city }}, {{ event.state }} {{ event.zip_code }}
+                                    </p>
+                                    
+                                    <div class="location-map">
+                                        <iframe 
+                                            width="100%" 
+                                            height="300" 
+                                            frameborder="0" 
+                                            style="border:0" 
+                                            src="https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q={{ event.address | urlencode }},{{ event.city | urlencode }},{{ event.state | urlencode }}" 
+                                            allowfullscreen>
+                                        </iframe>
+                                    </div>
+                                    
+                                    {% if event.parking_info %}
+                                    <div class="location-info">
+                                        <h4><i class="fas fa-parking"></i> Parking Information</h4>
+                                        <p>{{ event.parking_info }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if event.public_transport %}
+                                    <div class="location-info">
+                                        <h4><i class="fas fa-bus"></i> Public Transportation</h4>
+                                        <p>{{ event.public_transport }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                
+                                {% if event.location_type == 'online' or event.location_type == 'hybrid' %}
+                                <div class="online-location">
+                                    <h3>Online Access</h3>
+                                    
+                                    {% if user_registered %}
+                                    <div class="online-access-info">
+                                        <p><i class="fas fa-link"></i> <strong>Access Link:</strong> <a href="{{ event.online_url }}" target="_blank">{{ event.online_url }}</a></p>
+                                        
+                                        {% if event.online_platform %}
+                                        <p><i class="fas fa-video"></i> <strong>Platform:</strong> {{ event.online_platform }}</p>
+                                        {% endif %}
+                                        
+                                        {% if event.access_instructions %}
+                                        <div class="access-instructions">
+                                            <h4>Access Instructions</h4>
+                                            <p>{{ event.access_instructions }}</p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% else %}
+                                    <div class="online-access-locked">
+                                        <i class="fas fa-lock"></i>
+                                        <p>Online access details will be available after registration.</p>
+                                        <a href="/register-event/{{ event.id }}" class="btn btn-primary">Register Now</a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Organizer Tab -->
+                        <div class="event-tab-content" id="organizer-content">
+                            <div class="event-organizer">
+                                <h2>Event Organizer</h2>
+                                
+                                <div class="organizer-profile">
+                                    <div class="organizer-avatar large">
+                                        {% if event.organizer.avatar %}
+                                        <img src="{{ event.organizer.avatar }}" alt="{{ event.organizer.name }}">
+                                        {% else %}
+                                        <div class="avatar-placeholder">{{ event.organizer.name[0] | upper }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="organizer-info">
+                                        <h3 class="organizer-name">{{ event.organizer.name }}</h3>
+                                        
+                                        {% if event.organizer.bio %}
+                                        <p class="organizer-bio">{{ event.organizer.bio }}</p>
+                                        {% endif %}
+                                        
+                                        <div class="organizer-contact">
+                                            {% if event.organizer.email %}
+                                            <a href="mailto:{{ event.organizer.email }}" class="organizer-contact-item">
+                                                <i class="fas fa-envelope"></i>
+                                                <span>{{ event.organizer.email }}</span>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if event.organizer.phone %}
+                                            <a href="tel:{{ event.organizer.phone }}" class="organizer-contact-item">
+                                                <i class="fas fa-phone"></i>
+                                                <span>{{ event.organizer.phone }}</span>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if event.organizer.website %}
+                                            <a href="{{ event.organizer.website }}" target="_blank" class="organizer-contact-item">
+                                                <i class="fas fa-globe"></i>
+                                                <span>{{ event.organizer.website }}</span>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        {% if event.organizer.social %}
+                                        <div class="organizer-social">
+                                            {% if event.organizer.social.facebook %}
+                                            <a href="{{ event.organizer.social.facebook }}" target="_blank" class="social-icon">
+                                                <i class="fab fa-facebook"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if event.organizer.social.twitter %}
+                                            <a href="{{ event.organizer.social.twitter }}" target="_blank" class="social-icon">
+                                                <i class="fab fa-twitter"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if event.organizer.social.instagram %}
+                                            <a href="{{ event.organizer.social.instagram }}" target="_blank" class="social-icon">
+                                                <i class="fab fa-instagram"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            {% if event.organizer.social.linkedin %}
+                                            <a href="{{ event.organizer.social.linkedin }}" target="_blank" class="social-icon">
+                                                <i class="fab fa-linkedin"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                {% if event.organizer.other_events %}
+                                <div class="organizer-other-events">
+                                    <h3>Other Events by This Organizer</h3>
+                                    
+                                    <div class="event-cards small">
+                                        {% for other_event in event.organizer.other_events %}
+                                        <div class="event-card small">
+                                            <div class="event-card-image">
+                                                <img src="{{ other_event.image }}" alt="{{ other_event.title }}">
+                                                <div class="event-card-date">
+                                                    <span class="day">{{ other_event.start_date.day }}</span>
+                                                    <span class="month">{{ other_event.start_date.strftime('%b') }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="event-card-content">
+                                                <h4 class="event-card-title"><a href="/event/{{ other_event.id }}">{{ other_event.title }}</a></h4>
+                                                <div class="event-card-details">
+                                                    <div class="event-detail">
+                                                        <i class="fas fa-map-marker-alt"></i>
+                                                        <span>{{ other_event.location }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Gallery Tab -->
+                        {% if event.has_gallery %}
+                        <div class="event-tab-content" id="gallery-content">
+                            <div class="event-gallery">
+                                <h2>Event Gallery</h2>
+                                
+                                <div class="gallery-grid">
+                                    {% for image in event.gallery %}
+                                    <div class="gallery-item">
+                                        <img src="{{ image.url }}" alt="{{ image.caption or 'Event image' }}" class="gallery-image">
+                                        {% if image.caption %}
+                                        <div class="gallery-caption">{{ image.caption }}</div>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Event Sidebar -->
+                <div class="event-sidebar">
+                    <!-- Registration Card -->
+                    <div class="sidebar-card registration-card">
+                        <h3 class="card-title">Registration</h3>
+                        
+                        <div class="registration-info">
+                            <div class="registration-item">
+                                <i class="fas fa-ticket-alt"></i>
+                                <div class="registration-detail">
+                                    <span class="detail-label">Price</span>
+                                    <span class="detail-value">{% if event.price > 0 %}${{ event.price }}{% else %}Free{% endif %}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="registration-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <div class="registration-detail">
+                                    <span class="detail-label">Registration Deadline</span>
+                                    <span class="detail-value">{{ event.registration_deadline.strftime('%b %d, %Y') }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="registration-item">
+                                <i class="fas fa-users"></i>
+                                <div class="registration-detail">
+                                    <span class="detail-label">Capacity</span>
+                                    <span class="detail-value">{{ event.registered_count }} / {{ event.capacity }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if not user_registered and event.status == 'open' %}
+                        <a href="/register-event/{{ event.id }}" class="btn btn-primary btn-block">
+                            <i class="fas fa-ticket-alt"></i> Register Now
+                        </a>
+                        {% elif user_registered %}
+                        <button class="btn btn-success btn-block" disabled>
+                            <i class="fas fa-check-circle"></i> Registered
+                        </button>
+                        {% elif event.status == 'closed' %}
+                        <button class="btn btn-secondary btn-block" disabled>
+                            <i class="fas fa-door-closed"></i> Registration Closed
+                        </button>
+                        {% elif event.status == 'full' %}
+                        <button class="btn btn-secondary btn-block" disabled>
+                            <i class="fas fa-users-slash"></i> Event Full
+                        </button>
+                        {% elif event.status == 'cancelled' %}
+                        <button class="btn btn-secondary btn-block" disabled>
+                            <i class="fas fa-ban"></i> Event Cancelled
+                        </button>
+                        {% endif %}
+                        
+                        {% if event.waitlist_enabled and event.status == 'full' and not user_registered %}
+                        <a href="/join-waitlist/{{ event.id }}" class="btn btn-outline btn-block">
+                            <i class="fas fa-clock"></i> Join Waitlist
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Date & Time Card -->
+                    <div class="sidebar-card date-time-card">
+                        <h3 class="card-title">Date & Time</h3>
+                        
+                        <div class="date-time-info">
+                            <div class="date-time-item">
+                                <i class="fas fa-calendar-day"></i>
+                                <div class="date-time-detail">
+                                    <span class="detail-label">Date</span>
+                                    <span class="detail-value">{{ event.start_date.strftime('%A, %B %d, %Y') }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="date-time-item">
+                                <i class="fas fa-clock"></i>
+                                <div class="date-time-detail">
+                                    <span class="detail-label">Time</span>
+                                    <span class="detail-value">{{ event.start_time }} - {{ event.end_time }}</span>
+                                </div>
+                            </div>
+                            
+                            {% if event.timezone %}
+                            <div class="date-time-item">
+                                <i class="fas fa-globe"></i>
+                                <div class="date-time-detail">
+                                    <span class="detail-label">Timezone</span>
+                                    <span class="detail-value">{{ event.timezone }}</span>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <a href="#" class="btn btn-outline btn-block add-to-calendar-btn">
+                            <i class="fas fa-calendar-plus"></i> Add to Calendar
+                        </a>
+                        
+                        <div class="calendar-dropdown">
+                            <ul class="calendar-options">
+                                <li>
+                                    <a href="{{ event.calendar_links.google }}" target="_blank">
+                                        <i class="fab fa-google"></i> Google Calendar
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ event.calendar_links.outlook }}" target="_blank">
+                                        <i class="fab fa-microsoft"></i> Outlook
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ event.calendar_links.apple }}" target="_blank">
+                                        <i class="fab fa-apple"></i> Apple Calendar
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ event.calendar_links.ical }}" download="event.ics">
+                                        <i class="fas fa-calendar-alt"></i> iCal File
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Attendees Card -->
+                    {% if event.show_attendees %}
+                    <div class="sidebar-card attendees-card">
+                        <h3 class="card-title">Attendees</h3>
+                        
+                        <div class="attendees-count">
+                            <i class="fas fa-users"></i>
+                            <span>{{ event.registered_count }} people attending</span>
+                        </div>
+                        
+                        {% if event.attendees %}
+                        <div class="attendees-list">
+                            {% for attendee in event.attendees[:5] %}
+                            <div class="attendee-item">
+                                <div class="attendee-avatar">
+                                    {% if attendee.avatar %}
+                                    <img src="{{ attendee.avatar }}" alt="{{ attendee.name }}">
+                                    {% else %}
+                                    <div class="avatar-placeholder">{{ attendee.name[0] | upper }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="attendee-info">
+                                    <span class="attendee-name">{{ attendee.name }}</span>
+                                    {% if attendee.title %}
+                                    <span class="attendee-title">{{ attendee.title }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if event.registered_count > 5 %}
+                        <a href="/event/{{ event.id }}/attendees" class="btn btn-text btn-block">
+                            View All Attendees
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Similar Events Card -->
+                    {% if similar_events %}
+                    <div class="sidebar-card similar-events-card">
+                        <h3 class="card-title">Similar Events</h3>
+                        
+                        <div class="similar-events-list">
+                            {% for similar_event in similar_events %}
+                            <div class="similar-event-item">
+                                <div class="similar-event-image">
+                                    <img src="{{ similar_event.image }}" alt="{{ similar_event.title }}">
+                                </div>
+                                <div class="similar-event-info">
+                                    <h4 class="similar-event-title"><a href="/event/{{ similar_event.id }}">{{ similar_event.title }}</a></h4>
+                                    <div class="similar-event-date">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span>{{ similar_event.start_date.strftime('%b %d, %Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3 class="footer-title">EventHub</h3>
+                    <p class="footer-description">Discover, create, and share amazing events with people who share your passions.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/events">Events</a></li>
+                        <li><a href="/categories">Categories</a></li>
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="/dashboard">Dashboard</a></li>
+                        <li><a href="/profile">Profile</a></li>
+                        <li><a href="/create-event">Create Event</a></li>
+                        <li><a href="/settings">Settings</a></li>
+                        <li><a href="/help">Help Center</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Newsletter</h3>
+                    <p class="footer-description">Subscribe to our newsletter for the latest updates on events and offers.</p>
+                    <form class="footer-newsletter">
+                        <input type="email" placeholder="Your email address" required>
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 EventHub. All rights reserved. | <a href="/terms">Terms</a> | <a href="/privacy">Privacy</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        });
+
+        // User Dropdown Toggle
+        const userDropdownBtn = document.querySelector('.user-dropdown-btn');
+        if (userDropdownBtn) {
+            userDropdownBtn.addEventListener('click', function() {
+                document.querySelector('.user-dropdown-content').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            window.addEventListener('click', function(e) {
+                if (!e.target.matches('.user-dropdown-btn') && !e.target.closest('.user-dropdown-btn')) {
+                    const dropdowns = document.querySelectorAll('.user-dropdown-content');
+                    dropdowns.forEach(dropdown => {
+                        if (dropdown.classList.contains('show')) {
+                            dropdown.classList.remove('show');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Event Tabs
+        const eventTabs = document.querySelectorAll('.event-tab');
+        const eventTabContents = document.querySelectorAll('.event-tab-content');
+        
+        eventTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                eventTabs.forEach(t => t.classList.remove('active'));
+                eventTabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to current tab and content
+                this.classList.add('active');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+
+        // Favorite Button Toggle
+        const favoriteBtn = document.querySelector('.favorite-btn');
+        if (favoriteBtn) {
+            favoriteBtn.addEventListener('click', function() {
+                const eventId = this.getAttribute('data-event-id');
+                this.classList.toggle('active');
+                
+                // Send AJAX request to update favorite status
+                fetch(`/favorite-event/${eventId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Success notification could be added here
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            });
+        }
+
+        // Share Button and Dropdown
+        const shareBtn = document.querySelector('.share-btn');
+        const shareDropdown = document.querySelector('.share-dropdown');
+        
+        if (shareBtn && shareDropdown) {
+            shareBtn.addEventListener('click', function() {
+                shareDropdown.classList.toggle('show');
+            });
+            
+            // Close share dropdown when clicking outside
+            window.addEventListener('click', function(e) {
+                if (!e.target.matches('.share-btn') && !e.target.closest('.share-btn') && 
+                    !e.target.closest('.share-dropdown')) {
+                    if (shareDropdown.classList.contains('show')) {
+                        shareDropdown.classList.remove('show');
+                    }
+                }
+            });
+            
+            // Copy link functionality
+            const copyLinkBtn = document.querySelector('.copy-link');
+            if (copyLinkBtn) {
+                copyLinkBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const url = this.getAttribute('data-url');
+                    
+                    // Create a temporary input to copy the URL
+                    const tempInput = document.createElement('input');
+                    tempInput.value = url;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    
+                    // Change button text temporarily
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                    }, 2000);
+                });
+            }
+        }
+
+        // Add to Calendar Button and Dropdown
+        const calendarBtn = document.querySelector('.add-to-calendar-btn');
+        const calendarDropdown = document.querySelector('.calendar-dropdown');
+        
+        if (calendarBtn && calendarDropdown) {
+            calendarBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                calendarDropdown.classList.toggle('show');
+            });
+            
+            // Close calendar dropdown when clicking outside
+            window.addEventListener('click', function(e) {
+                if (!e.target.matches('.add-to-calendar-btn') && !e.target.closest('.add-to-calendar-btn') && 
+                    !e.target.closest('.calendar-dropdown')) {
+                    if (calendarDropdown.classList.contains('show')) {
+                        calendarDropdown.classList.remove('show');
+                    }
+                }
+            });
+        }
+
+        // Registration Countdown
+        const countdownElement = document.querySelector('.event-countdown');
+        if (countdownElement) {
+            const endDate = new Date(countdownElement.getAttribute('data-end-date')).getTime();
+            const countdownValue = countdownElement.querySelector('.countdown-value');
+            
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = endDate - now;
+                
+                if (distance <= 0) {
+                    countdownElement.innerHTML = '<i class="fas fa-hourglass-end"></i> <span>Registration has ended</span>';
+                    return;
+                }
+                
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                let countdownText = '';
+                
+                if (days > 0) {
+                    countdownText = `${days}d ${hours}h ${minutes}m`;
+                } else {
+                    countdownText = `${hours}h ${minutes}m ${seconds}s`;
+                }
+                
+                countdownValue.textContent = countdownText;
+            }
+            
+            // Update countdown immediately and then every second
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        // Gallery Image Lightbox
+        const galleryImages = document.querySelectorAll('.gallery-image');
+        
+        galleryImages.forEach(image => {
+            image.addEventListener('click', function() {
+                const lightbox = document.createElement('div');
+                lightbox.className = 'lightbox';
+                
+                const lightboxContent = document.createElement('div');
+                lightboxContent.className = 'lightbox-content';
+                
+                const lightboxImage = document.createElement('img');
+                lightboxImage.src = this.src;
+                lightboxImage.alt = this.alt;
+                
+                const closeButton = document.createElement('button');
+                closeButton.className = 'lightbox-close';
+                closeButton.innerHTML = '<i class="fas fa-times"></i>';
+                
+                lightboxContent.appendChild(lightboxImage);
+                lightboxContent.appendChild(closeButton);
+                lightbox.appendChild(lightboxContent);
+                document.body.appendChild(lightbox);
+                
+                // Prevent scrolling when lightbox is open
+                document.body.style.overflow = 'hidden';
+                
+                // Close lightbox when clicking close button or outside the image
+                lightbox.addEventListener('click', function(e) {
+                    if (e.target === lightbox || e.target === closeButton || e.target.closest('.lightbox-close')) {
+                        document.body.removeChild(lightbox);
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+                
+                // Close lightbox with Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && document.querySelector('.lightbox')) {
+                        document.body.removeChild(lightbox);
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

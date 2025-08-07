@@ -1,0 +1,13 @@
+[
+    {
+        "id": "cc46b8f9-7991-468d-bd0b-aa45ca270ea9",
+        "username": "testuser",
+        "email": "test@example.com",
+        "hashed_password": "$2b$12$OnzeEfndR3iyzDuhajyfNO5tzL/1NZAa./jeohb0SieUblXlLHdUW",
+        "full_name": "Test User",
+        "profile_pic": null,
+        "created_events": [],
+        "registered_events": [],
+        "favorite_events": []
+    }
+]

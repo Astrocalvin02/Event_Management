@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - EventHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    EventHub
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/events" class="nav-link">Events</a></li>
+                    <li><a href="/categories" class="nav-link">Categories</a></li>
+                    <li><a href="/about" class="nav-link active">About</a></li>
+                    <li><a href="/contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-actions">
+                    {% if user %}
+                    <div class="user-dropdown">
+                        <button class="user-dropdown-btn">
+                            <div class="user-avatar">
+                                {% if user.avatar %}
+                                <img src="{{ user.avatar }}" alt="{{ user.username }}">
+                                {% else %}
+                                <div class="avatar-placeholder">{{ user.username[0] | upper }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="user-name">{{ user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown-content">
+                            <a href="/dashboard" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="/profile" class="dropdown-item">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="/create-event" class="dropdown-item">
+                                <i class="fas fa-plus-circle"></i> Create Event
+                            </a>
+                            <a href="/settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/logout" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="/login" class="btn btn-outline">Log In</a>
+                    <a href="/register" class="btn btn-primary">Sign Up</a>
+                    {% endif %}
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header about-header">
+        <div class="container">
+            <h1 class="page-title">About EventHub</h1>
+            <p class="page-description">Connecting people through memorable experiences since 2018</p>
+        </div>
+    </section>
+
+    <!-- Our Story Section -->
+    <section class="about-story-section">
+        <div class="container">
+            <div class="about-story">
+                <div class="about-story-content">
+                    <h2 class="section-title">Our Story</h2>
+                    <p class="about-text">EventHub began with a simple idea: to make it easier for people to discover and participate in events that match their interests. Founded in 2018 by a group of event enthusiasts who were frustrated with the fragmented nature of event discovery, we set out to create a platform that would bring together event organizers and attendees in one seamless experience.</p>
+                    <p class="about-text">What started as a small project has grown into a thriving community of over 2 million users and 50,000 event organizers across the globe. We've helped facilitate more than 500,000 events, from intimate workshops to massive conferences, creating countless connections and memories along the way.</p>
+                    <p class="about-text">Today, EventHub continues to innovate and expand, but our mission remains the same: to bring people together through shared experiences and passions.</p>
+                </div>
+                <div class="about-story-image">
+                    <img src="/static/images/about/our-story.jpg" alt="EventHub team celebrating company anniversary">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Values Section -->
+    <section class="mission-values-section">
+        <div class="container">
+            <div class="section-header centered">
+                <h2 class="section-title">Our Mission & Values</h2>
+                <p class="section-description">The principles that guide everything we do</p>
+            </div>
+            
+            <div class="mission-statement">
+                <div class="mission-icon">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h3>Our Mission</h3>
+                <p>To empower people to create, discover, and participate in events that enrich their lives and build communities around shared interests.</p>
+            </div>
+            
+            <div class="values-grid">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Community First</h3>
+                    <p>We believe in the power of bringing people together. Every feature we build is designed to strengthen connections and foster community engagement.</p>
+                </div>
+                
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3>Innovation</h3>
+                    <p>We're constantly exploring new ways to improve the event experience, from discovery to attendance, for both organizers and participants.</p>
+                </div>
+                
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Trust & Safety</h3>
+                    <p>We're committed to creating a secure platform where users can confidently discover events and connect with others.</p>
+                </div>
+                
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-universal-access"></i>
+                    </div>
+                    <h3>Inclusivity</h3>
+                    <p>We strive to make events accessible to everyone, regardless of background, ability, or location.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="team-section">
+        <div class="container">
+            <div class="section-header centered">
+                <h2 class="section-title">Meet Our Team</h2>
+                <p class="section-description">The passionate people behind EventHub</p>
+            </div>
+            
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="/static/images/team/team-1.jpg" alt="Sarah Johnson">
+                    </div>
+                    <h3 class="team-member-name">Sarah Johnson</h3>
+                    <p class="team-member-role">Co-Founder & CEO</p>
+                    <p class="team-member-bio">With a background in event management and tech, Sarah leads our company vision and strategy.</p>
+                    <div class="team-member-social">
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="/static/images/team/team-2.jpg" alt="Michael Chen">
+                    </div>
+                    <h3 class="team-member-name">Michael Chen</h3>
+                    <p class="team-member-role">Co-Founder & CTO</p>
+                    <p class="team-member-bio">Michael oversees our technical infrastructure and leads product development.</p>
+                    <div class="team-member-social">
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="/static/images/team/team-3.jpg" alt="Olivia Martinez">
+                    </div>
+                    <h3 class="team-member-name">Olivia Martinez</h3>
+                    <p class="team-member-role">Head of Design</p>
+                    <p class="team-member-bio">Olivia ensures our platform provides an intuitive and delightful user experience.</p>
+                    <div class="team-member-social">
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-dribbble"></i></a>
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div class="team-member-image">
+                        <img src="/static/images/team/team-4.jpg" alt="James Wilson">
+                    </div>
+                    <h3 class="team-member-name">James Wilson</h3>
+                    <p class="team-member-role">Head of Community</p>
+                    <p class="team-member-bio">James works closely with our event organizers and attendees to build a thriving community.</p>
+                    <div class="team-member-social">
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="team-cta">
+                <p>Interested in joining our team?</p>
+                <a href="/careers" class="btn btn-primary">View Open Positions</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Milestones Section -->
+    <section class="milestones-section">
+        <div class="container">
+            <div class="section-header centered">
+                <h2 class="section-title">Our Journey</h2>
+                <p class="section-description">Key milestones in our growth story</p>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2018</div>
+                    <div class="timeline-content">
+                        <h3>EventHub Founded</h3>
+                        <p>Sarah Johnson and Michael Chen launch EventHub with a focus on local events in San Francisco.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2019</div>
+                    <div class="timeline-content">
+                        <h3>First Major Funding</h3>
+                        <p>Secured $5M in Series A funding to expand our team and platform capabilities.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2020</div>
+                    <div class="timeline-content">
+                        <h3>Virtual Events Launch</h3>
+                        <p>Pivoted to support virtual events during the global pandemic, helping thousands of organizers transition online.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2021</div>
+                    <div class="timeline-content">
+                        <h3>International Expansion</h3>
+                        <p>Expanded to Europe and Asia, supporting events in 15 countries and 10 languages.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2022</div>
+                    <div class="timeline-content">
+                        <h3>1 Million Users</h3>
+                        <p>Celebrated our millionth user and 100,000th event hosted on the platform.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2023</div>
+                    <div class="timeline-content">
+                        <h3>EventHub Pro Launch</h3>
+                        <p>Introduced advanced tools for professional event organizers and enterprise clients.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">2M+</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">500K+</div>
+                    <div class="stat-label">Events Hosted</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Event Organizers</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">100+</div>
+                    <div class="stat-label">Countries</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-header centered">
+                <h2 class="section-title">What People Say</h2>
+                <p class="section-description">Hear from our community of organizers and attendees</p>
+            </div>
+            
+            <div class="testimonials-slider">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"EventHub transformed how I run my business events. The platform is intuitive, and the support team is always there when I need them. I've seen a 40% increase in attendance since switching to EventHub."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="testimonial-author-image">
+                            <img src="/static/images/testimonials/testimonial-1.jpg" alt="David Rodriguez">
+                        </div>
+                        <div class="testimonial-author-info">
+                            <h4>David Rodriguez</h4>
+                            <p>Business Conference Organizer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"As someone who loves trying new experiences, EventHub has been a game-changer. I've discovered workshops and meetups I never would have found otherwise, and made amazing connections along the way."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="testimonial-author-image">
+                            <img src="/static/images/testimonials/testimonial-2.jpg" alt="Emily Thompson">
+                        </div>
+                        <div class="testimonial-author-info">
+                            <h4>Emily Thompson</h4>
+                            <p>Regular Event Attendee</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <p>"The analytics and attendee management tools on EventHub have revolutionized how we plan our annual charity gala. We can now make data-driven decisions that have increased our fundraising by 25%."</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="testimonial-author-image">
+                            <img src="/static/images/testimonials/testimonial-3.jpg" alt="Marcus Johnson">
+                        </div>
+                        <div class="testimonial-author-info">
+                            <h4>Marcus Johnson</h4>
+                            <p>Non-Profit Event Director</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partners Section -->
+    <section class="partners-section">
+        <div class="container">
+            <div class="section-header centered">
+                <h2 class="section-title">Our Partners</h2>
+                <p class="section-description">Trusted by leading organizations worldwide</p>
+            </div>
+            
+            <div class="partners-grid">
+                <div class="partner-logo">
+                    <img src="/static/images/partners/partner-1.svg" alt="Partner 1">
+                </div>
+                <div class="partner-logo">
+                    <img src="/static/images/partners/partner-2.svg" alt="Partner 2">
+                </div>
+                <div class="partner-logo">
+                    <img src="/static/images/partners/partner-3.svg" alt="Partner 3">
+                </div>
+                <div class="partner-logo">
+                    <img src="/static/images/partners/partner-4.svg" alt="Partner 4">
+                </div>
+                <div class="partner-logo">
+                    <img src="/static/images/partners/partner-5.svg" alt="Partner 5">
+                </div>
+                <div class="partner-logo">
+                    <img src="/static/images/partners/partner-6.svg" alt="Partner 6">
+                </div>
+            </div>
+            
+            <div class="partners-cta">
+                <p>Interested in partnering with us?</p>
+                <a href="/partners" class="btn btn-outline">Become a Partner</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Experience EventHub?</h2>
+                <p class="cta-description">Join millions of users discovering and creating amazing events every day.</p>
+                <div class="cta-buttons">
+                    <a href="/register" class="btn btn-primary btn-lg">Sign Up Free</a>
+                    <a href="/events" class="btn btn-outline btn-lg">Explore Events</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3 class="footer-title">EventHub</h3>
+                    <p class="footer-description">Discover, create, and share amazing events with people who share your passions.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/events">Events</a></li>
+                        <li><a href="/categories">Categories</a></li>
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="/dashboard">Dashboard</a></li>
+                        <li><a href="/profile">Profile</a></li>
+                        <li><a href="/create-event">Create Event</a></li>
+                        <li><a href="/settings">Settings</a></li>
+                        <li><a href="/help">Help Center</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Newsletter</h3>
+                    <p class="footer-description">Subscribe to our newsletter for the latest updates on events and offers.</p>
+                    <form class="footer-newsletter">
+                        <input type="email" placeholder="Your email address" required>
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 EventHub. All rights reserved. | <a href="/terms">Terms</a> | <a href="/privacy">Privacy</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        });
+
+        // User Dropdown Toggle
+        const userDropdownBtn = document.querySelector('.user-dropdown-btn');
+        if (userDropdownBtn) {
+            userDropdownBtn.addEventListener('click', function() {
+                document.querySelector('.user-dropdown-content').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            window.addEventListener('click', function(e) {
+                if (!e.target.matches('.user-dropdown-btn') && !e.target.closest('.user-dropdown-btn')) {
+                    const dropdowns = document.querySelectorAll('.user-dropdown-content');
+                    dropdowns.forEach(dropdown => {
+                        if (dropdown.classList.contains('show')) {
+                            dropdown.classList.remove('show');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Testimonials Slider
+        const testimonialDots = document.querySelectorAll('.testimonial-dots .dot');
+        const testimonialCards = document.querySelectorAll('.testimonial-card');
+        let currentTestimonial = 0;
+        
+        function showTestimonial(index) {
+            // Hide all testimonials
+            testimonialCards.forEach(card => {
+                card.style.display = 'none';
+            });
+            
+            // Remove active class from all dots
+            testimonialDots.forEach(dot => {
+                dot.classList.remove('active');
+            });
+            
+            // Show the selected testimonial and activate its dot
+            testimonialCards[index].style.display = 'block';
+            testimonialDots[index].classList.add('active');
+            currentTestimonial = index;
+        }
+        
+        // Add click event to dots
+        testimonialDots.forEach((dot, index) => {
+            dot.addEventListener('click', function() {
+                showTestimonial(index);
+            });
+        });
+        
+        // Auto-rotate testimonials
+        setInterval(function() {
+            currentTestimonial = (currentTestimonial + 1) % testimonialCards.length;
+            showTestimonial(currentTestimonial);
+        }, 5000);
+        
+        // Initialize testimonials
+        showTestimonial(0);
+
+        // Animate stats on scroll
+        function animateStats() {
+            const statCards = document.querySelectorAll('.stat-card');
+            const statSection = document.querySelector('.stats-section');
+            
+            const sectionPosition = statSection.getBoundingClientRect().top;
+            const screenPosition = window.innerHeight / 1.3;
+            
+            if (sectionPosition < screenPosition) {
+                statCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('animate');
+                    }, index * 200);
+                });
+            }
+        }
+        
+        // Animate timeline on scroll
+        function animateTimeline() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineItems.forEach(item => {
+                const itemPosition = item.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.2;
+                
+                if (itemPosition < screenPosition) {
+                    item.classList.add('animate');
+                }
+            });
+        }
+        
+        // Animate team members on scroll
+        function animateTeam() {
+            const teamMembers = document.querySelectorAll('.team-member');
+            
+            teamMembers.forEach(member => {
+                const memberPosition = member.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.2;
+                
+                if (memberPosition < screenPosition) {
+                    member.classList.add('animate');
+                }
+            });
+        }
+        
+        // Animate value cards on scroll
+        function animateValues() {
+            const valueCards = document.querySelectorAll('.value-card');
+            
+            valueCards.forEach(card => {
+                const cardPosition = card.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.2;
+                
+                if (cardPosition < screenPosition) {
+                    card.classList.add('animate');
+                }
+            });
+        }
+        
+        // Run animations on scroll
+        window.addEventListener('scroll', function() {
+            animateStats();
+            animateTimeline();
+            animateTeam();
+            animateValues();
+        });
+        
+        // Run animations on load
+        window.addEventListener('load', function() {
+            animateStats();
+            animateTimeline();
+            animateTeam();
+            animateValues();
+        });
+    </script>
+</body>
+</html>

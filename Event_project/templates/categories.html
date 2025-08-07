@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Categories - EventHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    EventHub
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/events" class="nav-link">Events</a></li>
+                    <li><a href="/categories" class="nav-link active">Categories</a></li>
+                    <li><a href="/about" class="nav-link">About</a></li>
+                    <li><a href="/contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-actions">
+                    {% if user %}
+                    <div class="user-dropdown">
+                        <button class="user-dropdown-btn">
+                            <div class="user-avatar">
+                                {% if user.avatar %}
+                                <img src="{{ user.avatar }}" alt="{{ user.username }}">
+                                {% else %}
+                                <div class="avatar-placeholder">{{ user.username[0] | upper }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="user-name">{{ user.username }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown-content">
+                            <a href="/dashboard" class="dropdown-item">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="/profile" class="dropdown-item">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="/create-event" class="dropdown-item">
+                                <i class="fas fa-plus-circle"></i> Create Event
+                            </a>
+                            <a href="/settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/logout" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a href="/login" class="btn btn-outline">Log In</a>
+                    <a href="/register" class="btn btn-primary">Sign Up</a>
+                    {% endif %}
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="page-title">Explore Event Categories</h1>
+            <p class="page-description">Discover events that match your interests and passions</p>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="categories-section">
+        <div class="container">
+            <!-- Category Search and Filter -->
+            <div class="category-filters">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="category-search" placeholder="Search categories...">
+                </div>
+                <div class="filter-options">
+                    <button class="filter-btn active" data-filter="all">All Categories</button>
+                    <button class="filter-btn" data-filter="popular">Popular</button>
+                    <button class="filter-btn" data-filter="new">New</button>
+                    <button class="filter-btn" data-filter="trending">Trending</button>
+                </div>
+            </div>
+
+            <!-- Featured Categories -->
+            <div class="featured-categories">
+                <h2 class="section-title">Featured Categories</h2>
+                <div class="category-cards featured">
+                    {% for category in featured_categories %}
+                    <div class="category-card featured">
+                        <div class="category-card-image" style="background-image: url('{{ category.image }}');">
+                            <div class="category-card-overlay"></div>
+                            <div class="category-card-content">
+                                <h3 class="category-card-title">{{ category.name }}</h3>
+                                <p class="category-card-count">{{ category.event_count }} Events</p>
+                                <a href="/events?category={{ category.slug }}" class="btn btn-light">Explore</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- All Categories Grid -->
+            <div class="all-categories">
+                <h2 class="section-title">All Categories</h2>
+                <div class="category-grid">
+                    {% for category in categories %}
+                    <div class="category-item" data-category="{{ category.tags|join(' ') }}">
+                        <div class="category-icon" style="background-color: {{ category.color }}">
+                            <i class="{{ category.icon }}"></i>
+                        </div>
+                        <div class="category-info">
+                            <h3 class="category-name">{{ category.name }}</h3>
+                            <p class="category-count">{{ category.event_count }} Events</p>
+                        </div>
+                        <a href="/events?category={{ category.slug }}" class="category-link">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Empty State (shown when no categories match search) -->
+                <div class="empty-state" id="no-categories-found" style="display: none;">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="empty-state-title">No Categories Found</h3>
+                    <p class="empty-state-message">We couldn't find any categories matching your search.</p>
+                    <button class="btn btn-primary" id="reset-search">Reset Search</button>
+                </div>
+            </div>
+
+            <!-- Category Statistics -->
+            <div class="category-statistics">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-value">{{ total_events }}</h3>
+                        <p class="stat-label">Total Events</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-value">{{ total_categories }}</h3>
+                        <p class="stat-label">Categories</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-value">{{ total_attendees }}</h3>
+                        <p class="stat-label">Event Attendees</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 class="stat-value">{{ average_rating }}</h3>
+                        <p class="stat-label">Average Rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular in Your Area Section -->
+    <section class="popular-area-section">
+        <div class="container">
+            <h2 class="section-title">Popular in Your Area</h2>
+            <p class="section-description">Discover trending categories and events near you</p>
+            
+            <div class="popular-categories">
+                {% for category in popular_categories %}
+                <div class="popular-category-card">
+                    <div class="popular-category-image">
+                        <img src="{{ category.image }}" alt="{{ category.name }}">
+                    </div>
+                    <div class="popular-category-content">
+                        <h3 class="popular-category-title">{{ category.name }}</h3>
+                        <p class="popular-category-description">{{ category.description }}</p>
+                        <div class="popular-category-meta">
+                            <span class="popular-category-count"><i class="fas fa-calendar-alt"></i> {{ category.event_count }} Events</span>
+                            <span class="popular-category-attendees"><i class="fas fa-users"></i> {{ category.attendee_count }}+ Attendees</span>
+                        </div>
+                        <a href="/events?category={{ category.slug }}" class="btn btn-primary">Explore Events</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Interests Section -->
+    <section class="category-interests-section">
+        <div class="container">
+            <div class="interests-content">
+                <div class="interests-text">
+                    <h2 class="section-title">Find Events That Match Your Interests</h2>
+                    <p class="section-description">Tell us what you're passionate about, and we'll help you discover events you'll love.</p>
+                    
+                    {% if user %}
+                    <div class="interests-chips">
+                        {% for interest in interests %}
+                        <div class="interest-chip {% if interest.selected %}selected{% endif %}" data-interest="{{ interest.id }}">
+                            <i class="{{ interest.icon }}"></i>
+                            <span>{{ interest.name }}</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button class="btn btn-primary save-interests-btn">Save Interests</button>
+                    {% else %}
+                    <p class="login-prompt">Sign in to personalize your event recommendations based on your interests.</p>
+                    <a href="/login" class="btn btn-primary">Sign In</a>
+                    <a href="/register" class="btn btn-outline">Create Account</a>
+                    {% endif %}
+                </div>
+                <div class="interests-image">
+                    <img src="/static/images/interests-illustration.svg" alt="Personalized Interests">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Testimonials Section -->
+    <section class="category-testimonials-section">
+        <div class="container">
+            <h2 class="section-title">What Our Users Say</h2>
+            <div class="testimonials-slider">
+                {% for testimonial in testimonials %}
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <div class="testimonial-quote">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <p class="testimonial-text">{{ testimonial.text }}</p>
+                        <div class="testimonial-category">
+                            <span>About</span>
+                            <a href="/events?category={{ testimonial.category.slug }}">{{ testimonial.category.name }}</a>
+                        </div>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="testimonial-author-avatar">
+                            {% if testimonial.author.avatar %}
+                            <img src="{{ testimonial.author.avatar }}" alt="{{ testimonial.author.name }}">
+                            {% else %}
+                            <div class="avatar-placeholder">{{ testimonial.author.name[0] | upper }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="testimonial-author-info">
+                            <h4 class="testimonial-author-name">{{ testimonial.author.name }}</h4>
+                            <p class="testimonial-author-title">{{ testimonial.author.title }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="testimonial-controls">
+                <button class="testimonial-control prev"><i class="fas fa-chevron-left"></i></button>
+                <div class="testimonial-dots"></div>
+                <button class="testimonial-control next"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Host Your Own Event?</h2>
+                <p class="cta-description">Create and manage events in any category. Reach thousands of potential attendees.</p>
+                <a href="/create-event" class="btn btn-primary btn-lg">Create an Event</a>
+                <a href="/how-it-works" class="btn btn-outline btn-lg">Learn How It Works</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3 class="footer-title">EventHub</h3>
+                    <p class="footer-description">Discover, create, and share amazing events with people who share your passions.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/events">Events</a></li>
+                        <li><a href="/categories">Categories</a></li>
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/contact">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="/dashboard">Dashboard</a></li>
+                        <li><a href="/profile">Profile</a></li>
+                        <li><a href="/create-event">Create Event</a></li>
+                        <li><a href="/settings">Settings</a></li>
+                        <li><a href="/help">Help Center</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-title">Newsletter</h3>
+                    <p class="footer-description">Subscribe to our newsletter for the latest updates on events and offers.</p>
+                    <form class="footer-newsletter">
+                        <input type="email" placeholder="Your email address" required>
+                        <button type="submit" class="btn btn-primary">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 EventHub. All rights reserved. | <a href="/terms">Terms</a> | <a href="/privacy">Privacy</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        });
+
+        // User Dropdown Toggle
+        const userDropdownBtn = document.querySelector('.user-dropdown-btn');
+        if (userDropdownBtn) {
+            userDropdownBtn.addEventListener('click', function() {
+                document.querySelector('.user-dropdown-content').classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            window.addEventListener('click', function(e) {
+                if (!e.target.matches('.user-dropdown-btn') && !e.target.closest('.user-dropdown-btn')) {
+                    const dropdowns = document.querySelectorAll('.user-dropdown-content');
+                    dropdowns.forEach(dropdown => {
+                        if (dropdown.classList.contains('show')) {
+                            dropdown.classList.remove('show');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Category Search Functionality
+        const categorySearch = document.getElementById('category-search');
+        const categoryItems = document.querySelectorAll('.category-item');
+        const noResultsElement = document.getElementById('no-categories-found');
+        const resetSearchBtn = document.getElementById('reset-search');
+
+        categorySearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            let resultsFound = false;
+            
+            categoryItems.forEach(item => {
+                const categoryName = item.querySelector('.category-name').textContent.toLowerCase();
+                const categoryTags = item.getAttribute('data-category').toLowerCase();
+                
+                if (categoryName.includes(searchTerm) || categoryTags.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                    resultsFound = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            noResultsElement.style.display = resultsFound ? 'none' : 'flex';
+        });
+
+        // Reset Search
+        resetSearchBtn.addEventListener('click', function() {
+            categorySearch.value = '';
+            categoryItems.forEach(item => {
+                item.style.display = 'flex';
+            });
+            noResultsElement.style.display = 'none';
+        });
+
+        // Category Filter Buttons
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                // Apply filter logic here
+                // This is a simplified example - in a real app, you'd filter based on category attributes
+                if (filter === 'all') {
+                    categoryItems.forEach(item => {
+                        item.style.display = 'flex';
+                    });
+                } else {
+                    categoryItems.forEach(item => {
+                        if (item.classList.contains(filter)) {
+                            item.style.display = 'flex';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        });
+
+        // Interest Chips Selection
+        const interestChips = document.querySelectorAll('.interest-chip');
+        
+        interestChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                this.classList.toggle('selected');
+            });
+        });
+
+        // Save Interests Button
+        const saveInterestsBtn = document.querySelector('.save-interests-btn');
+        if (saveInterestsBtn) {
+            saveInterestsBtn.addEventListener('click', function() {
+                const selectedInterests = [];
+                
+                document.querySelectorAll('.interest-chip.selected').forEach(chip => {
+                    selectedInterests.push(chip.getAttribute('data-interest'));
+                });
+                
+                // Send selected interests to server
+                fetch('/update-interests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ interests: selectedInterests }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success message
+                        const successMessage = document.createElement('div');
+                        successMessage.className = 'success-message';
+                        successMessage.innerHTML = '<i class="fas fa-check-circle"></i> Your interests have been updated!';
+                        
+                        this.parentNode.appendChild(successMessage);
+                        
+                        // Remove message after 3 seconds
+                        setTimeout(() => {
+                            successMessage.remove();
+                        }, 3000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            });
+        }
+
+        // Testimonials Slider
+        const testimonialSlider = document.querySelector('.testimonials-slider');
+        const testimonialCards = document.querySelectorAll('.testimonial-card');
+        const prevButton = document.querySelector('.testimonial-control.prev');
+        const nextButton = document.querySelector('.testimonial-control.next');
+        const dotsContainer = document.querySelector('.testimonial-dots');
+        
+        let currentSlide = 0;
+        const slideCount = testimonialCards.length;
+        
+        // Create dots
+        for (let i = 0; i < slideCount; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'testimonial-dot';
+            if (i === 0) dot.classList.add('active');
+            dot.setAttribute('data-slide', i);
+            dotsContainer.appendChild(dot);
+            
+            dot.addEventListener('click', function() {
+                goToSlide(parseInt(this.getAttribute('data-slide')));
+            });
+        }
+        
+        // Initialize slider
+        function initSlider() {
+            testimonialCards.forEach((card, index) => {
+                card.style.transform = `translateX(${100 * (index - currentSlide)}%)`;
+            });
+        }
+        
+        // Go to specific slide
+        function goToSlide(slideIndex) {
+            currentSlide = slideIndex;
+            
+            testimonialCards.forEach((card, index) => {
+                card.style.transform = `translateX(${100 * (index - currentSlide)}%)`;
+            });
+            
+            // Update active dot
+            document.querySelectorAll('.testimonial-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+        
+        // Next slide
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slideCount;
+            goToSlide(currentSlide);
+        }
+        
+        // Previous slide
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slideCount) % slideCount;
+            goToSlide(currentSlide);
+        }
+        
+        // Event listeners for controls
+        nextButton.addEventListener('click', nextSlide);
+        prevButton.addEventListener('click', prevSlide);
+        
+        // Initialize slider
+        initSlider();
+        
+        // Auto-advance slides every 5 seconds
+        setInterval(nextSlide, 5000);
+
+        // Animation on scroll
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.category-card, .category-item, .popular-category-card, .stat-card');
+            
+            elements.forEach(element => {
+                const elementPosition = element.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.2;
+                
+                if (elementPosition < screenPosition) {
+                    element.classList.add('animate');
+                }
+            });
+        }
+        
+        // Run animation check on load and scroll
+        window.addEventListener('load', animateOnScroll);
+        window.addEventListener('scroll', animateOnScroll);
+    </script>
+</body>
+</html>

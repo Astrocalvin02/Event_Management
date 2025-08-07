@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - EventHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    EventHub
+                </a>
+                <ul class="nav-links">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/events" class="nav-link">Events</a></li>
+                    <li><a href="/categories" class="nav-link">Categories</a></li>
+                    <li><a href="/about" class="nav-link">About</a></li>
+                    <li><a href="/contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <a href="/login" class="btn btn-sm btn-outline">Log In</a>
+                    <a href="/register" class="btn btn-sm btn-primary">Sign Up</a>
+                </div>
+                <button class="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1 class="page-title">Create a New Event</h1>
+            <p class="page-subtitle">Share your event with the world and connect with attendees</p>
+        </div>
+    </section>
+
+    <!-- Create Event Form Section -->
+    <section class="section">
+        <div class="container">
+            <div class="form-container">
+                <div class="form-sidebar">
+                    <div class="form-progress">
+                        <div class="progress-step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <div class="step-text">
+                                <h4>Basic Info</h4>
+                                <p>Event details</p>
+                            </div>
+                        </div>
+                        <div class="progress-step" data-step="2">
+                            <div class="step-number">2</div>
+                            <div class="step-text">
+                                <h4>Date & Location</h4>
+                                <p>When and where</p>
+                            </div>
+                        </div>
+                        <div class="progress-step" data-step="3">
+                            <div class="step-number">3</div>
+                            <div class="step-text">
+                                <h4>Media</h4>
+                                <p>Images and files</p>
+                            </div>
+                        </div>
+                        <div class="progress-step" data-step="4">
+                            <div class="step-number">4</div>
+                            <div class="step-text">
+                                <h4>Settings</h4>
+                                <p>Visibility and options</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-tips">
+                        <h3><i class="fas fa-lightbulb"></i> Tips</h3>
+                        <ul>
+                            <li>Be descriptive with your event title and description</li>
+                            <li>Add high-quality images to attract more attendees</li>
+                            <li>Provide clear instructions for location and directions</li>
+                            <li>Set reasonable capacity limits for your venue</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <form class="create-event-form" action="/create-event" method="post" enctype="multipart/form-data">
+        {% if error %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+                    <!-- Step 1: Basic Info -->
+                    <div class="form-step" id="step-1">
+                        <div class="form-group">
+                            <label for="event-title">Event Title <span class="required">*</span></label>
+                            <input type="text" id="event-title" name="title" placeholder="Give your event a clear, catchy title" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-category">Category <span class="required">*</span></label>
+                            <select id="event-category" name="category" required>
+                                <option value="" disabled selected>Select a category</option>
+                                <option value="technology">Technology</option>
+                                <option value="music">Music</option>
+                                <option value="business">Business</option>
+                                <option value="food-drink">Food & Drink</option>
+                                <option value="arts-culture">Arts & Culture</option>
+                                <option value="sports-fitness">Sports & Fitness</option>
+                                <option value="education">Education</option>
+                                <option value="travel">Travel</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-description">Description <span class="required">*</span></label>
+                            <textarea id="event-description" name="description" rows="6" placeholder="Describe your event in detail. What can attendees expect?" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-tags">Tags</label>
+                            <input type="text" id="event-tags" name="tags" placeholder="Add tags separated by commas (e.g., conference, networking, workshop)">
+                            <small>Tags help people discover your event</small>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="button" class="btn btn-primary next-step" data-next="2">Continue to Date & Location</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Date & Location -->
+                    <div class="form-step" id="step-2" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="event-start-date">Start Date <span class="required">*</span></label>
+                                <input type="date" id="event-start-date" name="start_date" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="event-start-time">Start Time <span class="required">*</span></label>
+                                <input type="time" id="event-start-time" name="start_time" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="event-end-date">End Date <span class="required">*</span></label>
+                                <input type="date" id="event-end-date" name="end_date" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="event-end-time">End Time <span class="required">*</span></label>
+                                <input type="time" id="event-end-time" name="end_time" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-timezone">Timezone <span class="required">*</span></label>
+                            <select id="event-timezone" name="timezone" required>
+                                <option value="" disabled selected>Select a timezone</option>
+                                <option value="EST">Eastern Time (ET)</option>
+                                <option value="CST">Central Time (CT)</option>
+                                <option value="MST">Mountain Time (MT)</option>
+                                <option value="PST">Pacific Time (PT)</option>
+                                <option value="UTC">Coordinated Universal Time (UTC)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-location-type">Location Type <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="location_type" value="venue" checked>
+                                    <span>Physical Venue</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="location_type" value="online">
+                                    <span>Online Event</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="location_type" value="hybrid">
+                                    <span>Hybrid (Both)</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="venue-fields">
+                            <div class="form-group">
+                                <label for="event-venue">Venue Name <span class="required">*</span></label>
+                                <input type="text" id="event-venue" name="venue" placeholder="e.g., Convention Center, Hotel Name">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="event-address">Address <span class="required">*</span></label>
+                                <input type="text" id="event-address" name="address" placeholder="Street address">
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-city">City <span class="required">*</span></label>
+                                    <input type="text" id="event-city" name="city">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="event-state">State/Province <span class="required">*</span></label>
+                                    <input type="text" id="event-state" name="state">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="event-zip">ZIP/Postal Code <span class="required">*</span></label>
+                                    <input type="text" id="event-zip" name="zip">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="event-country">Country <span class="required">*</span></label>
+                                <select id="event-country" name="country">
+                                    <option value="" disabled selected>Select a country</option>
+                                    <option value="US">United States</option>
+                                    <option value="CA">Canada</option>
+                                    <option value="UK">United Kingdom</option>
+                                    <option value="AU">Australia</option>
+                                    <!-- Add more countries as needed -->
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="online-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="event-online-link">Online Event Link <span class="required">*</span></label>
+                                <input type="url" id="event-online-link" name="online_link" placeholder="e.g., Zoom, Google Meet, or custom URL">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="event-online-instructions">Access Instructions</label>
+                                <textarea id="event-online-instructions" name="online_instructions" rows="4" placeholder="Provide any instructions attendees need to join your online event"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="button" class="btn btn-outline prev-step" data-prev="1">Back</button>
+                            <button type="button" class="btn btn-primary next-step" data-next="3">Continue to Media</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Media -->
+                    <div class="form-step" id="step-3" style="display: none;">
+                        <div class="form-group">
+                            <label for="event-image">Event Cover Image <span class="required">*</span></label>
+                            <div class="file-upload">
+                                <div class="file-upload-preview">
+                                    <img id="image-preview" src="/static/img/placeholder-image.jpg" alt="Image preview">
+                                </div>
+                                <label for="event-image" class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Choose a file</span>
+                                    <input type="file" id="event-image" name="image" accept="image/*" required>
+                                </label>
+                                <small>Recommended size: 1200 x 630 pixels. Max file size: 5MB.</small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Additional Images</label>
+                            <div class="file-upload multiple">
+                                <label for="event-gallery" class="file-upload-label">
+                                    <i class="fas fa-images"></i>
+                                    <span>Add gallery images</span>
+                                    <input type="file" id="event-gallery" name="gallery[]" accept="image/*" multiple>
+                                </label>
+                                <small>You can select multiple images. Max 5 images, 2MB each.</small>
+                            </div>
+                            <div id="gallery-preview" class="gallery-preview"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-attachments">Attachments</label>
+                            <div class="file-upload">
+                                <label for="event-attachments" class="file-upload-label">
+                                    <i class="fas fa-paperclip"></i>
+                                    <span>Add documents</span>
+                                    <input type="file" id="event-attachments" name="attachments[]" multiple>
+                                </label>
+                                <small>You can attach schedules, brochures, or any other relevant documents. Max 3 files, 5MB each.</small>
+                            </div>
+                            <div id="attachments-list" class="attachments-list"></div>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="button" class="btn btn-outline prev-step" data-prev="2">Back</button>
+                            <button type="button" class="btn btn-primary next-step" data-next="4">Continue to Settings</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4: Settings -->
+                    <div class="form-step" id="step-4" style="display: none;">
+                        <div class="form-group">
+                            <label for="event-capacity">Capacity</label>
+                            <input type="number" id="event-capacity" name="capacity" min="1" placeholder="Maximum number of attendees (leave blank for unlimited)">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Registration Deadline</label>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-reg-date">Date</label>
+                                    <input type="date" id="event-reg-date" name="registration_deadline_date">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="event-reg-time">Time</label>
+                                    <input type="time" id="event-reg-time" name="registration_deadline_time">
+                                </div>
+                            </div>
+                            <small>Leave blank if registration is open until the event starts</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Visibility</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="visibility" value="public" checked>
+                                    <span>Public</span>
+                                    <small>Anyone can find and view this event</small>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="visibility" value="private">
+                                    <span>Private</span>
+                                    <small>Only people with the link can view this event</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Event Options</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="options[]" value="featured">
+                                    <span>Request to be featured on homepage</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="options[]" value="comments">
+                                    <span>Allow comments on event page</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="options[]" value="sharing">
+                                    <span>Allow social media sharing</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="options[]" value="waitlist">
+                                    <span>Enable waitlist when capacity is reached</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="event-organizer-notes">Organizer Notes</label>
+                            <textarea id="event-organizer-notes" name="organizer_notes" rows="4" placeholder="Private notes for organizers only (not visible to attendees)"></textarea>
+                        </div>
+                        
+                        <div class="form-buttons">
+                            <button type="button" class="btn btn-outline prev-step" data-prev="3">Back</button>
+                            <button type="submit" class="btn btn-accent">Create Event</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a href="/" class="footer-logo">
+                        <i class="fas fa-calendar-alt"></i>
+                        EventHub
+                    </a>
+                    <p class="footer-about">Discover, create, and join amazing events happening around you. Connect with like-minded people and make memorable experiences.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li class="footer-link"><a href="/"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li class="footer-link"><a href="/events"><i class="fas fa-chevron-right"></i> Events</a></li>
+                        <li class="footer-link"><a href="/categories"><i class="fas fa-chevron-right"></i> Categories</a></li>
+                        <li class="footer-link"><a href="/about"><i class="fas fa-chevron-right"></i> About Us</a></li>
+                        <li class="footer-link"><a href="/contact"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="footer-title">User Account</h3>
+                    <ul class="footer-links">
+                        <li class="footer-link"><a href="/login"><i class="fas fa-chevron-right"></i> Login</a></li>
+                        <li class="footer-link"><a href="/register"><i class="fas fa-chevron-right"></i> Register</a></li>
+                        <li class="footer-link"><a href="/dashboard"><i class="fas fa-chevron-right"></i> Dashboard</a></li>
+                        <li class="footer-link"><a href="/create-event"><i class="fas fa-chevron-right"></i> Create Event</a></li>
+                        <li class="footer-link"><a href="/profile"><i class="fas fa-chevron-right"></i> My Profile</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="footer-title">Contact Us</h3>
+                    <ul class="contact-info">
+                        <li class="contact-item">
+                            <i class="fas fa-map-marker-alt contact-icon"></i>
+                            <span>123 Event Street, New York, NY 10001</span>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-phone-alt contact-icon"></i>
+                            <span>+1 (555) 123-4567</span>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fas fa-envelope contact-icon"></i>
+                            <span>info@eventhub.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2023 EventHub. All rights reserved. | Designed with <i class="fas fa-heart" style="color: #ef4444;"></i> by EventHub Team</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        });
+
+        // Form Steps Navigation
+        document.querySelectorAll('.next-step').forEach(button => {
+            button.addEventListener('click', function() {
+                const nextStep = this.getAttribute('data-next');
+                document.querySelectorAll('.form-step').forEach(step => {
+                    step.style.display = 'none';
+                });
+                document.getElementById('step-' + nextStep).style.display = 'block';
+                
+                // Update progress steps
+                document.querySelectorAll('.progress-step').forEach(step => {
+                    step.classList.remove('active');
+                });
+                document.querySelectorAll('.progress-step').forEach(step => {
+                    if (parseInt(step.getAttribute('data-step')) <= parseInt(nextStep)) {
+                        step.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.prev-step').forEach(button => {
+            button.addEventListener('click', function() {
+                const prevStep = this.getAttribute('data-prev');
+                document.querySelectorAll('.form-step').forEach(step => {
+                    step.style.display = 'none';
+                });
+                document.getElementById('step-' + prevStep).style.display = 'block';
+                
+                // Update progress steps
+                document.querySelectorAll('.progress-step').forEach(step => {
+                    if (parseInt(step.getAttribute('data-step')) > parseInt(prevStep)) {
+                        step.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        // Location Type Toggle
+        const locationTypeRadios = document.querySelectorAll('input[name="location_type"]');
+        const venueFields = document.querySelector('.venue-fields');
+        const onlineFields = document.querySelector('.online-fields');
+
+        locationTypeRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'venue') {
+                    venueFields.style.display = 'block';
+                    onlineFields.style.display = 'none';
+                } else if (this.value === 'online') {
+                    venueFields.style.display = 'none';
+                    onlineFields.style.display = 'block';
+                } else if (this.value === 'hybrid') {
+                    venueFields.style.display = 'block';
+                    onlineFields.style.display = 'block';
+                }
+            });
+        });
+
+        // Image Preview
+        document.getElementById('event-image').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('image-preview').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Gallery Preview
+        document.getElementById('event-gallery').addEventListener('change', function(e) {
+            const galleryPreview = document.getElementById('gallery-preview');
+            galleryPreview.innerHTML = '';
+            
+            const files = e.target.files;
+            for (let i = 0; i < Math.min(files.length, 5); i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'gallery-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.alt = 'Gallery image';
+                    
+                    imgContainer.appendChild(img);
+                    galleryPreview.appendChild(imgContainer);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Attachments List
+        document.getElementById('event-attachments').addEventListener('change', function(e) {
+            const attachmentsList = document.getElementById('attachments-list');
+            attachmentsList.innerHTML = '';
+            
+            const files = e.target.files;
+            for (let i = 0; i < Math.min(files.length, 3); i++) {
+                const file = files[i];
+                
+                const attachmentItem = document.createElement('div');
+                attachmentItem.className = 'attachment-item';
+                
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-file';
+                
+                const fileName = document.createElement('span');
+                fileName.textContent = file.name;
+                
+                attachmentItem.appendChild(icon);
+                attachmentItem.appendChild(fileName);
+                attachmentsList.appendChild(attachmentItem);
+            }
+        });
+
+        // Form Validation
+        document.querySelector('.create-event-form').addEventListener('submit', function(e) {
+            // Basic validation example - you can expand this
+            const title = document.getElementById('event-title').value;
+            const description = document.getElementById('event-description').value;
+            const startDate = document.getElementById('event-start-date').value;
+            const endDate = document.getElementById('event-end-date').value;
+            
+            if (!title || !description || !startDate || !endDate) {
+                e.preventDefault();
+                alert('Please fill in all required fields');
+                return false;
+            }
+            
+            // Add more validation as needed
+            
+            // Show success message or redirect will happen after form submission
+        });
+    </script>
+</body>
+</html>
